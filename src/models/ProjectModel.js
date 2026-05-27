@@ -3,6 +3,8 @@ class ProjectModel {
     this.projects = [
 
       // ── Client Work ────────────────────────────────────────────────────────
+      { id: 'canucci-app', category: 'client', type: 'video', src: '/media/videos/canucci-app.mp4', alt: 'Canucci App UI Design ||| 2026', tags: ['Branding','Visual Design', 'Design System', 'AI'] },
+      { id: 'canucci-branding', category: 'client', type: 'video', src: '/media/videos/canucci-branding.mp4', alt: 'Canucci Branding & Design System ||| 2026', tags: ['Branding','Visual Design', 'Design System', 'AI'] },
       { id: 'bayer-bmdt', category: 'client', type: 'video', src: '/media/videos/bayer_mastertracker3.mp4', alt: 'BayerBiomarker Data Tracking||| 2025–2026', tags: ['UX Research','UX&UI Design', 'Design System', 'AI'] },
       { id: 'bbc', category: 'client', type: 'video', src: '/media/videos/bbc.mp4', alt: 'BlaBlacar Smart Price ||| 2021–2022', tags: ['Product Design', 'Framer Prototyping'] },
       { id: 'thermo-cal', category: 'client', type: 'video', src: '/media/videos/thermo-cal1.mp4', alt: 'Thermo-Cal SaaS App ||| 2025', tags: ['Product Design', 'UX/UI Design', 'Research', 'AI-Integrated Design Workflow'] },
