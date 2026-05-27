@@ -216,7 +216,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 1px;
   width: 100%;
-  max-width: 100%;
+  max-width: 100%; 
   box-sizing: border-box;
   border: 1px solid var(--border);
 }
@@ -275,7 +275,7 @@
 /* Hover: invert cell — Freitag catalogue interaction */
 .project-item:hover img,
 .project-item:hover video {
-  opacity: 0.88;
+  /* opacity: 1; */
 }
 
 /* Media — fills remaining flex space, cover preserves ratio without distortion */
@@ -388,12 +388,16 @@
   .projects-container { gap: 1px; background: var(--border); }
 }
 
-@media (min-width: 769px) and (max-width: 1199px) {
+@media (min-width: 769px) and (max-width: 1024px) {
   .projects-container {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1px;
     background: var(--border);
   }
+
+  .project-link.project-full  { grid-column: span 2; aspect-ratio: 16 / 9; }
+  .project-link.project-half  { grid-column: span 2; aspect-ratio: 3 / 2; }
+  .project-link.project-regular { grid-column: span 1; aspect-ratio: 3 / 4; }
 }
 
 @media (max-width: 768px) {

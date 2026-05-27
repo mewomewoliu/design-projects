@@ -136,11 +136,8 @@ html, body {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: var(--max-w);
-  margin: 0 auto;
   padding: 0;
   min-height: calc(100vh - var(--nav-h));
-  
 }
 
 /* ── Hero section ─────────────────────────────────────────────────────────── */
@@ -157,7 +154,6 @@ html, body {
 .projects-section {
   padding: 1rem 0 6rem;
   padding-left: 1rem;
-  padding-right: 1rem;
 }
 
 /* ── Social section ───────────────────────────────────────────────────────── */
@@ -299,18 +295,9 @@ h2, .main-h2 {
 @media (min-width: 2560px) {
   .top-nav { height: 60px; }
   .nav-item { font-size: 0.9rem; }
-  .main-container { max-width: 2400px;}
 
   h1, .main-h1 { font-size: 5.5rem; }
   h2, .main-h2 { font-size: 4rem; }
-}
-
-@media (min-width: 1920px) and (max-width: 2559px) {
-  .main-container { max-width: 1800px; }
-}
-
-@media (min-width: 1440px) and (max-width: 1919px) {
-  .main-container { max-width: 1600px; }
 }
 
 @media (max-width: 768px) {
