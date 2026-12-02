@@ -2,11 +2,15 @@
 
 .app-footer {
   width: 100%;
-  background-color: var(--fg);
-  color: var(--bg);
+  background-color: var(--bg-emphasis);
+  color: var(--fg-emphasis);
   padding: 0;
   overflow-x: hidden;
   border-top: 1px solid var(--border-strong);
+}
+
+.app-footer :focus-visible {
+  outline-color: var(--fg-emphasis);
 }
 
 /* Next case study link (case study pages) */
@@ -24,7 +28,7 @@
   font-size: clamp(1.2rem, 2.2vw, 1.8rem);
   font-weight: 500;
   letter-spacing: -0.01em;
-  color: var(--bg);
+  color: var(--fg-emphasis);
   text-decoration: none;
   transition: opacity 0.2s ease;
 }
@@ -64,7 +68,7 @@
 }
 
 .footer-col {
-  background: var(--fg);
+  background: var(--bg-emphasis);
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -86,7 +90,7 @@
   font-size: 0.8rem;
   letter-spacing: 0em;
   text-transform: uppercase;
-  color: var(--bg);
+  color: var(--fg-emphasis);
   text-decoration: none;
   transition: color 0.1s ease;
 }
@@ -101,7 +105,7 @@
   font-size: 0.8rem;
   letter-spacing: 0em;
   text-transform: uppercase;
-  color: var(--bg);
+  color: var(--fg-emphasis);
   line-height: 1.6;
 }
 

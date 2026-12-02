@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, NavLink, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, NavLink } from 'react-router-dom';
 import posthog from 'posthog-js';
 import ProjectsContainer from './components/ProjectsContainer';
 import Blogs from './components/Blogs';
@@ -20,6 +20,39 @@ posthog.init(process.env.REACT_APP_POSTHOG_KEY, {
   api_host: 'https://eu.i.posthog.com',
   person_profiles: 'identified_only',
 });
+
+const NAV_ITEMS = [
+  { path: '/', label: 'Works', text: 'Works' },
+  { path: '/products', label: 'My Products', text: 'AI Projects', compactText: 'AI' },
+  { path: '/blogs', label: 'Design Approach', text: 'Design Approach', compactText: 'Design' },
+  { path: '/about', label: 'About', text: 'About' },
+];
+
+function PortfolioNav() {
+  const scrollToTop = (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    document.documentElement.scrollTo({ top: 0, behavior: 'instant' });
+    document.body.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  return (
+    <nav className="top-nav" aria-label="Main navigation">
+      {NAV_ITEMS.map(({ path, label, text, compactText }) => (
+        <NavLink key={path} to={path} className="nav-item" end={path === '/'} aria-label={label} onClick={scrollToTop}>
+          {compactText ? (
+            <>
+              <span className="nav-text-full">{`[ ${text} ]`}</span>
+              <span className="nav-text-compact" aria-hidden="true">{`[ ${compactText} ]`}</span>
+            </>
+          ) : `[ ${text} ]`}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
 
 function AppContent() {
   const location = useLocation();
@@ -289,134 +322,100 @@ function AppContent() {
   // ── About page (with top nav) ──────────────────────────────────────────────
   if (isAbout) {
     return (
-      <div className="App">
-        <SEO {...seoConfig} />
-        <nav className="top-nav" role="navigation" aria-label="Main navigation">
-          <NavLink to="/" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} end aria-label="Works">
-            <span className="nav-text-full">WORKS</span>
-            <span className="nav-text-short" aria-hidden="true">◼</span>
-          </NavLink>
-          <NavLink to="/products" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="My Products">
-            <span className="nav-text-full">AI_PROJECTS</span>
-            <span className="nav-text-short" aria-hidden="true">◎</span>
-          </NavLink>
-          <NavLink to="/blogs" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="Design Approach">
-            <span className="nav-text-full">DESIGN_APPROACH</span>
-            <span className="nav-text-short" aria-hidden="true">◈</span>
-          </NavLink>
-          <Link to="/about" className="nav-item active" aria-label="About">
-            <span className="nav-text-full">ABOUT</span>
-            <span className="nav-text-short" aria-hidden="true">◉</span>
-          </Link>
-        </nav>
-        <Routes>
-          <Route path="/about" element={<About />} />
-        </Routes>
-      </div>
+      <>
+        <PortfolioNav />
+        <div className="App App--with-nav">
+          <SEO {...seoConfig} />
+          <Routes>
+            <Route path="/about" element={<About />} />
+          </Routes>
+        </div>
+      </>
     );
   }
 
   // ── Main site layout ───────────────────────────────────────────────────────
   return (
-    <div className="App">
-      <SEO {...seoConfig} />
+    <>
+      <PortfolioNav />
+      <div className={location.pathname === '/' ? 'App' : 'App App--with-nav'}>
+        <SEO {...seoConfig} />
+        <main className="main-container">
+          <Routes>
 
-      {/* ── Top nav ─────────────────────────────────────────────────────── */}
-      <nav className="top-nav" role="navigation" aria-label="Main navigation">
-        <NavLink to="/" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} end aria-label="Works">
-          <span className="nav-text-full">WORKS</span>
-          <span className="nav-text-short" aria-hidden="true">◼</span>
-        </NavLink>
-        <NavLink to="/products" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="My Products">
-          <span className="nav-text-full">AI_PROJECTS</span>
-          <span className="nav-text-short" aria-hidden="true">◎</span>
-        </NavLink>
-        <NavLink to="/blogs" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="Design Approach">
-          <span className="nav-text-full">DESIGN_APPROACH</span>
-          <span className="nav-text-short" aria-hidden="true">◈</span>
-        </NavLink>
-        <Link to="/about" className="nav-item" aria-label="About">
-          <span className="nav-text-full">ABOUT</span>
-          <span className="nav-text-short" aria-hidden="true">◉</span>
-        </Link>
-      </nav>
+            {/* Home */}
+            <Route
+              path="/"
+              element={
+                <>
+                  {/* Hero */}
+                  <section className="hero-section" aria-label="Introduction">
+                    <Intro />
+                  </section>
 
-      {/* ── Page content ────────────────────────────────────────────────── */}
-      <main className="main-container">
-        <Routes>
+                  {/* Projects by category */}
+                  <section className="projects-section" aria-label="Projects">
+                    <ProjectsContainer selectedTag={selectedTag} />
+                  </section>
 
-          {/* Home */}
-          <Route
-            path="/"
-            element={
-              <>
-                {/* Hero */}
-                <section className="hero-section" aria-label="Introduction">
-                  <Intro />
-                </section>
 
-                {/* Projects by category */}
-                <section className="projects-section" aria-label="Projects">
-                  <ProjectsContainer selectedTag={selectedTag} />
-                </section>
+                  <div className="brand-header" aria-label="Design Systems">
+                    <span className="brand-marquee-track brand-marquee-track--left" aria-hidden="true">
+                      <span>Design Systems&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span>Not Just Screens&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    </span>
+                  </div>
+                  <div className="brand-header" aria-label="Not Just Screens_">
+                    <span className="brand-marquee-track brand-marquee-track--right" aria-hidden="true">
+                      <span>Research&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                      <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 
-              
-                <div className="brand-header" aria-label="Design Systems">
-                  <span className="brand-marquee-track brand-marquee-track--left" aria-hidden="true">
-                    <span>Design Systems&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Not Just Screens&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                  </span>
-                </div>
-                <div className="brand-header" aria-label="Not Just Screens_">
-                  <span className="brand-marquee-track brand-marquee-track--right" aria-hidden="true">
-                    <span>Research&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                   
-                  </span>
-                </div>
+                    </span>
+                  </div>
 
-                {/* Footer */}
-                <div className="footer-section">
-                  <Footer />
-                </div>
-              </>
-            }
-          />
+                  {/* Footer */}
+                  <div className="footer-section">
+                    <Footer />
+                  </div>
+                </>
+              }
+            />
 
-          {/* My Products */}
-          <Route path="/products" element={<MyProducts />} />
+            {/* My Products */}
+            <Route path="/products" element={<MyProducts />} />
 
-          {/* Blogs / Design approach */}
-          <Route
-            path="/blogs"
-            element={
-              <>
-                <div className="page-header">
-                  <span className="page-header-label">_design_approach</span>
-                  <h1 className="page-header-title">How I Think and How I Design</h1>
-                  <p className="page-header-desc">
-                    On systematic design, and the full
-                    equation of desirable, viable, and feasible using AI as tools.
-                  </p>
-                </div>
-                <section className="projects-section">
-                  <Blogs />
-                </section>
-                <div className="footer-section">
-                  <Footer />
-                </div>
-              </>
-            }
-          />
+            {/* Blogs / Design approach */}
+            <Route
+              path="/blogs"
+              element={
+                <>
+                  <div className="page-header">
+                    <span className="page-header-label">_design_approach</span>
+                    <h1 className="page-header-title">How I Think and How I Design</h1>
+                    <p className="page-header-desc">
+                      On systematic design, and the full
+                      equation of desirable, viable, and feasible using AI as tools.
+                    </p>
+                  </div>
+                  <section className="projects-section">
+                    <Blogs />
+                  </section>
+                  <div className="footer-section">
+                    <Footer />
+                  </div>
+                </>
+              }
+            />
 
-        </Routes>
-      </main>
-    </div>
+          </Routes>
+        </main>
+      </div>
+    </>
   );
 }
 

@@ -9,6 +9,8 @@
   --border-strong: #000000;
   --bg-media:      #ffffff;
   --bg-alt:        #f0f0ef;
+  --bg-emphasis:   var(--fg);
+  --fg-emphasis:   var(--bg);
 
   --fg-inv-faint:  rgba(255, 255, 255, 0.10);
   --fg-inv-subtle: rgba(255, 255, 255, 0.12);
@@ -20,6 +22,7 @@
   --mono: var(--sans);
 
   --nav-h:   48px;
+  --portfolio-nav-clearance: 64px;
   --pad:     1rem;
   --max-w:   2000px;
 }
@@ -27,6 +30,7 @@
 /* ── Reset / base ─────────────────────────────────────────────────────────── */
 
 html {
+  color-scheme: only light;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 1rem);
 }
@@ -75,59 +79,67 @@ html, body {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Sticky nav ───────────────────────────────────────────────────────────── */
+/* ── Floating portfolio navigation ───────────────────────────────────────── */
+
+.App--with-nav {
+  padding-top: var(--portfolio-nav-clearance);
+}
 
 .top-nav {
-  position: sticky;
-  top: 0;
+  --nav-text: #191817;
+  --nav-accent: #ce2910;
+  --nav-label-halo: #eeedeb;
+
+  position: fixed;
+  top: 0.625rem;
+  left: 50%;
   z-index: 100;
+  transform: translateX(-50%);
   display: flex;
-  justify-content: flex-start;
-  align-items: stretch;
-  height: var(--nav-h);
-  padding: 0;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  background: transparent;
 }
 
-.nav-item {
-  font-family: var(--sans);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  text-decoration: none;
-  white-space: nowrap;
+.top-nav .nav-item {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-width: 18.3rem;
-  height: 100%;
-  padding: 0 1rem;
-  border-right: 1px solid var(--border);
-  transition: background 0.1s ease, color 0.1s ease;
+  justify-content: center;
+  flex: none;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0 0.675rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--nav-text);
+  font: 750 0.7rem var(--mono);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-shadow: 0 0 3px var(--nav-label-halo);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.nav-item:hover {
-  background: var(--fg);
-  color: var(--bg);
+.top-nav .nav-item:hover,
+.top-nav .nav-item.active {
+  color: var(--nav-accent);
+}
+
+.top-nav .nav-item.active {
   text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
-.nav-item.active {
-  background: var(--fg);
-  color: var(--bg);
+.top-nav :focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: -2px;
 }
 
-/* Nav text switching — full label vs symbol */
-.nav-text-short {
+.nav-text-compact {
   display: none;
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.nav-text-full {
-  display: inline;
 }
 
 /* ── Main container ───────────────────────────────────────────────────────── */
@@ -137,14 +149,14 @@ html, body {
   flex-direction: column;
   width: 100%;
   padding: 0;
-  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100vh - var(--portfolio-nav-clearance));
 }
 
 /* ── Hero section ─────────────────────────────────────────────────────────── */
 
 .hero-section {
-  padding: 0 1rem;
-  height: calc(100vh - var(--nav-h));
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
@@ -152,8 +164,7 @@ html, body {
 /* ── Projects section ─────────────────────────────────────────────────────── */
 
 .projects-section {
-  padding: 1rem 0 6rem;
-  padding-left: 1rem;
+  padding: 1rem 1rem 6rem;
 }
 
 /* ── Social section ───────────────────────────────────────────────────────── */
@@ -293,9 +304,6 @@ h2, .main-h2 {
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 
 @media (min-width: 2560px) {
-  .top-nav { height: 60px; }
-  .nav-item { font-size: 0.9rem; }
-
   h1, .main-h1 { font-size: 5.5rem; }
   h2, .main-h2 { font-size: 4rem; }
 }
@@ -305,22 +313,8 @@ h2, .main-h2 {
     --nav-h: 44px;
   }
 
-  .top-nav {
-    height: 44px;
-    padding: 0;
-    gap: 0;
-  }
-
-  /* Remove desktop min-width so items shrink to content on small screens */
-  .nav-item {
-    min-width: 0;
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    padding: 0 0.75rem;
-  }
-
-  .hero-section { padding: 2rem 1rem 1rem; height: auto; }
-  .projects-section { padding: 1rem 0 4rem; }
+  .hero-section { min-height: min(38rem, 100svh); }
+  .projects-section { padding: 1rem 1rem 4rem; }
   .social-section { padding: 1rem; }
 
   h1, .main-h1 { font-size: 2.5rem; }
@@ -328,22 +322,15 @@ h2, .main-h2 {
 }
 
 @media (max-width: 600px) {
-  /* Switch to symbols so all 4 tabs fit */
-  .nav-text-full  { display: none; }
-  .nav-text-short { display: inline; }
+  .top-nav { top: 0.5rem; }
+  .nav-text-full { display: none; }
+  .nav-text-compact { display: inline; }
+}
 
-  /* Tighter item width when showing symbols */
-  .nav-item {
-    min-width: 0;
-    padding: 0 0.875rem;
-    justify-content: center;
+@media (max-width: 600px), (pointer: coarse) {
+  .top-nav .nav-item {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
   }
-}
-
-@media (max-width: 480px) {
-  .nav-item { font-size: 0.58rem; letter-spacing: 0.06em; padding: 0 0.6rem; }
-}
-
-@media (max-width: 375px) {
-  .nav-item { letter-spacing: 0; padding: 0 0.5rem; }
 }

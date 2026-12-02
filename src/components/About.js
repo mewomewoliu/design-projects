@@ -9,7 +9,7 @@ const STORY_PARAS = [
     text: null,
     jsx: (
       <>
-        Hi, I'm Mia. <span className="ab-key">Product designer </span>, systems thinker,
+        Hi, I'm Mia. <span className="ab-key">Product designer</span>, systems thinker,
         and a carpenter who still has all her fingers.
       </>
     ),
@@ -66,13 +66,22 @@ const STORY_PARAS = [
 
 function About() {
   const scrollRightRef = useRef(null);
+  const videoRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [autoplayVideo] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  const toggleVideo = () => {
+    const video = videoRef.current;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  };
 
   useEffect(() => {
     const handleScroll = () => {
       const el = scrollRightRef.current;
       if (!el) return;
-      const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 48;
+      const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--portfolio-nav-clearance')) || 64;
       const rect = el.getBoundingClientRect();
       const elDocTop = rect.top + window.scrollY;
       const elHeight = el.offsetHeight;
@@ -110,26 +119,36 @@ function About() {
 
         {/* ── Sticky left panel ─────────────────────────────────────────────── */}
         <div className="ab-sticky-left">
-
-          <div className="ab-chapter-indicator">
-            <span className="ab-chapter-num">01</span>
-            <span className="ab-chapter-label">About</span>
-          </div>
-
-          <img src="/about-portrait.png" alt="Mia Liu" className="ab-sticky-portrait" />
+          <button
+            className="ab-portrait-toggle"
+            type="button"
+            aria-label={isVideoPlaying ? 'Pause Mia in motion' : 'Play Mia in motion'}
+            data-paused={isVideoPlaying ? undefined : ''}
+            onClick={toggleVideo}
+          >
+            <video
+              ref={videoRef}
+              className="ab-portrait-video"
+              src="/media/videos/about-video.mp4"
+              poster="/media/images/about-video-poster.jpg"
+              width="834"
+              height="1112"
+              autoPlay={autoplayVideo}
+              muted
+              loop
+              playsInline
+              preload={autoplayVideo ? 'metadata' : 'none'}
+              aria-hidden="true"
+              onPlay={() => setIsVideoPlaying(true)}
+              onPause={() => setIsVideoPlaying(false)}
+            />
+            <span className="ab-portrait-action" aria-hidden="true">
+              {isVideoPlaying ? 'Pause' : 'Play'}
+            </span>
+          </button>
 
           <div className="ab-progress-track">
             <div className="ab-progress-fill" style={{ transform: `scaleY(${scrollProgress})` }} />
-          </div>
-
-          <div className="ab-sticky-bottom">
-            <div className="ab-sticky-identity">
-              <h1 className="ab-sticky-name">Miaomiao(Mia) Liu</h1>
-              <div className="ab-sticky-meta">
-                {/* <span className="ab-sticky-role">◼ Product Designer</span> */}
-               
-              </div>
-            </div>
           </div>
 
         </div>
@@ -137,6 +156,7 @@ function About() {
         {/* ── Scrollable right — storytelling ───────────────────────────────── */}
         <div className="ab-scroll-right" ref={scrollRightRef}>
           <div className="ab-story">
+            <h1 className="ab-page-title">About</h1>
             {STORY_PARAS.map(({ id, jsx }, i) => (
               <p
                 key={id}
