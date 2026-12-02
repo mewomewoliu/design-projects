@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, NavLink } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, NavLink, Navigate } from 'react-router-dom';
 import posthog from 'posthog-js';
 import ProjectsContainer from './components/ProjectsContainer';
 import Blogs from './components/Blogs';
 import Footer from './components/Footer';
 import CaseStudy from './components/CaseStudy';
 import About from './components/About';
-import MyProducts from './components/MyProducts';
 import SEO from './components/SEO';
 import Intro from './components/Intro';
 import Cursor from './components/Cursor';
@@ -23,13 +22,15 @@ posthog.init(process.env.REACT_APP_POSTHOG_KEY, {
 
 const NAV_ITEMS = [
   { path: '/', label: 'Works', text: 'Works' },
-  { path: '/products', label: 'My Products', text: 'AI Projects', compactText: 'AI' },
-  { path: '/blogs', label: 'Design Approach', text: 'Design Approach', compactText: 'Design' },
   { path: '/about', label: 'About', text: 'About' },
+  { path: '/blogs', label: 'Design Approach', text: 'Design Approach', compactText: 'Design' },
 ];
 
 function PortfolioNav() {
   const { pathname } = useLocation();
+  const activeTab = NAV_ITEMS.find(item => item.path === pathname);
+  const isAbout = pathname === '/about';
+  const isBlogs = pathname === '/blogs';
   const [hasReachedProjects, setHasReachedProjects] = useState(false);
 
   useEffect(() => {
@@ -64,26 +65,50 @@ function PortfolioNav() {
   };
 
   return (
-    <nav className={`top-nav${pathname === '/' && hasReachedProjects ? ' top-nav--glass' : ''}`} aria-label="Main navigation">
-      {NAV_ITEMS.map(({ path, label, text, compactText }) => (
-        <NavLink key={path} to={path} className="nav-item" end={path === '/'} aria-label={label} onClick={scrollToTop}>
-          {compactText ? (
-            <>
-              <span className="nav-text-full">{`[ ${text} ]`}</span>
-              <span className="nav-text-compact" aria-hidden="true">{`[ ${compactText} ]`}</span>
-            </>
-          ) : `[ ${text} ]`}
-        </NavLink>
-      ))}
-    </nav>
+    <header className="portfolio-header">
+      {isBlogs && (
+        <div className="articles-heading">
+          <span className="articles-page-label">{activeTab.text}</span>
+          <div className="articles-intro">
+            <h1 className="portfolio-location-title">How I Think and How I Design</h1>
+            <p className="portfolio-location-description">
+              On systematic design, and the full
+              equation of desirable, viable, and feasible using AI as tools.
+            </p>
+          </div>
+        </div>
+      )}
+      {pathname === '/' || isAbout ? (
+        <div className={`portfolio-location${isAbout ? ' portfolio-location--about' : ''}`}>
+          <h1 className="portfolio-location-title">{activeTab.text}</h1>
+          {isAbout ? (
+            <span className="portfolio-about-name">Mia Liu</span>
+          ) : (
+            <p className="portfolio-location-description">Mia is a creative designer</p>
+          )}
+        </div>
+      ) : null}
+      <nav className={`top-nav${pathname === '/' && hasReachedProjects ? ' top-nav--glass' : ''}`} aria-label="Main navigation">
+        {NAV_ITEMS.map(({ path, label, text, compactText }) => (
+          <NavLink key={path} to={path} className="nav-item" end={path === '/'} aria-label={label} onClick={scrollToTop}>
+            {compactText ? (
+              <>
+                <span className="nav-text-full">{`[ ${text} ]`}</span>
+                <span className="nav-text-compact" aria-hidden="true">{`[ ${compactText} ]`}</span>
+              </>
+            ) : `[ ${text} ]`}
+          </NavLink>
+        ))}
+      </nav>
+    </header>
   );
 }
 
 function AppContent() {
   const location = useLocation();
+  const isBlogs = location.pathname === '/blogs';
   const isCaseStudy = location.pathname.includes('/case-study');
   const isAbout = location.pathname === '/about';
-  const isProducts = location.pathname === '/products';
   const [selectedTag, setSelectedTag] = useState(null);
   const sessionStartRef = useRef(null);
   const pageStartRef = useRef(null);
@@ -301,17 +326,7 @@ function AppContent() {
       };
     }
 
-    if (isProducts) {
-      return {
-        title: `My Products - ${baseTitle}`,
-        description: 'Products, agents, and workflows built by Mia Liu to solve real design and workflow painpoints.',
-        keywords: `${baseKeywords}, Products, Agents, Workflows, Tools`,
-        canonicalUrl: `${baseUrl}/products`,
-        ogImage: `${baseUrl}/logo.png`,
-      };
-    }
-
-    if (location.pathname === '/blogs') {
+    if (isBlogs) {
       return {
         title: `Design Approach - ${baseTitle}`,
         description: 'Read articles by Mia Liu (Miaomiao) on Product Design, AI in Design, Creative Coding, and more.',
@@ -349,7 +364,7 @@ function AppContent() {
     return (
       <>
         <PortfolioNav />
-        <div className="App App--with-nav">
+        <div className="App App--with-nav App--about">
           <SEO {...seoConfig} />
           <Routes>
             <Route path="/about" element={<About />} />
@@ -363,7 +378,7 @@ function AppContent() {
   return (
     <>
       <PortfolioNav />
-      <div className={location.pathname === '/' ? 'App' : 'App App--with-nav'}>
+      <div className={location.pathname === '/' || isBlogs ? 'App' : 'App App--with-nav'}>
         <SEO {...seoConfig} />
         <main className="main-container">
           <Routes>
@@ -379,7 +394,7 @@ function AppContent() {
                   </section>
 
                   {/* Projects by category */}
-                  <section className="projects-section" aria-label="Projects">
+                  <section className="projects-section projects-section--work" aria-label="Projects">
                     <ProjectsContainer selectedTag={selectedTag} />
                   </section>
 
@@ -411,25 +426,14 @@ function AppContent() {
               }
             />
 
-            {/* My Products */}
-            <Route path="/products" element={<MyProducts />} />
-
             {/* Blogs / Design approach */}
             <Route
               path="/blogs"
               element={
                 <>
-                  <div className="page-header">
-                    <span className="page-header-label">_design_approach</span>
-                    <h1 className="page-header-title">How I Think and How I Design</h1>
-                    <p className="page-header-desc">
-                      On systematic design, and the full
-                      equation of desirable, viable, and feasible using AI as tools.
-                    </p>
-                  </div>
-                  <section className="projects-section">
+                  <div className="articles-layout">
                     <Blogs />
-                  </section>
+                  </div>
                   <div className="footer-section">
                     <Footer />
                   </div>
@@ -449,6 +453,7 @@ function App() {
     <Router>
       <Cursor />
       <Routes>
+        <Route path="/products" element={<Navigate to="/" replace />} />
         <Route path="/*" element={<AppContent />} />
       </Routes>
     </Router>

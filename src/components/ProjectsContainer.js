@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import posthog from 'posthog-js';
 import { saveScroll, restoreScroll } from '../hooks/useScrollRestoration';
@@ -15,9 +15,21 @@ const DESIGN_QUOTES = [
   { text: 'Form follows\nfunction.', attr: '— Louis Sullivan' },
 ];
 
+const GO_BANANA_PROJECT_ID = 'go-banana';
+
 const CATEGORIES = [
-  { key: 'client', label: 'Selected_Work', indexLabel: 'Selected Work index', firstProjectId: 'go-banana' },
-  { key: 'creative', label: 'Openprocessing_', indexLabel: 'OpenProcessing index' },
+  { key: 'client', label: 'Selected Work', indexLabel: 'Selected Work index', firstProjectId: GO_BANANA_PROJECT_ID },
+  {
+    key: 'creative',
+    label: 'OpenProcessing',
+    indexLabel: 'OpenProcessing index',
+    layout: [
+      'project-full',
+      'project-half', 'project-regular',
+      'project-regular', 'project-half',
+      'project-regular', 'project-regular', 'project-regular',
+    ],
+  },
 ];
 
 function getCategoryProjects(projects, category) {
@@ -26,41 +38,6 @@ function getCategoryProjects(projects, category) {
   );
   const firstProject = projects.find(project => project.id === category.firstProjectId);
   return firstProject ? [firstProject, ...categoryProjects] : categoryProjects;
-}
-
-function generateLayout(count, featuredFirst = false) {
-  const FULL    = { span: 'full',    class: 'project-full' };
-  const HALF    = { span: 'half',    class: 'project-half' };
-  const REGULAR = { span: 'regular', class: 'project-regular' };
-
-  const ROW_TEMPLATES = [
-    [FULL],
-    [HALF, REGULAR],
-    [REGULAR, HALF],
-    [REGULAR, REGULAR, REGULAR],
-  ];
-
-  const layouts = [];
-  let i = 0;
-  let rowIndex = 0;
-
-  if (featuredFirst) {
-    layouts.push(FULL);
-    i = 1;
-    rowIndex = 1;
-  }
-
-  while (i < count) {
-    const template = ROW_TEMPLATES[rowIndex % ROW_TEMPLATES.length];
-    for (const item of template) {
-      if (i >= count) break;
-      layouts.push(item);
-      i++;
-    }
-    rowIndex++;
-  }
-
-  return layouts;
 }
 
 function getQuote(projectId) {
@@ -83,115 +60,69 @@ function ProjectPlaceholder({ projectId }) {
   );
 }
 
-function ProjectListItem({ project, index, refCallback, imageErrors, onImageError, onProjectClick, onTagClick }) {
-  const hasError = imageErrors[project.id];
-  const num = String(index + 1).padStart(2, '0');
+function ProjectMedia({ project, hasError, onImageError }) {
+  if (hasError) return <ProjectPlaceholder projectId={project.id} />;
+
+  if (project.type === 'image') {
+    return (
+      <img
+        src={project.src}
+        alt=""
+        loading="lazy"
+        onError={() => onImageError(project.id)}
+        className="project-image"
+      />
+    );
+  }
 
   return (
-    <Link
-      to={`/case-study/${project.id}`}
-      id={`project-${project.id}`}
-      ref={refCallback}
-      className="project-list-item"
-      state={{ fromPortfolio: true }}
-      onClick={() => onProjectClick(project, 'list')}
-    >
-      <span className="pli-num">{num}</span>
-      <div className="pli-thumb">
-        {hasError ? (
-          <div className="pli-thumb-fallback">◼</div>
-        ) : project.type === 'image' ? (
-          <img src={project.src} alt={project.alt} onError={() => onImageError(project.id)} />
-        ) : (
-          <video
-            src={project.src}
-            className={project.containVideo ? 'project-video-contain' : undefined}
-            autoPlay={!refCallback} muted loop playsInline preload={refCallback ? 'metadata' : 'auto'}
-          />
-        )}
-      </div>
-      <div className="pli-info">
-        <h3 className="pli-title">{project.alt}</h3>
-        <div className="pli-tags">
-          {project.tags.map(tag => (
-            <button
-              key={tag}
-              className="pli-tag-btn"
-              onClick={(e) => { e.stopPropagation(); e.preventDefault(); onTagClick(tag); }}
-            >[{tag}]</button>
-          ))}
-        </div>
-      </div>
-    </Link>
+    <video
+      src={project.src}
+      className={project.containVideo ? 'project-video-contain' : undefined}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      onError={() => onImageError(project.id)}
+    />
   );
 }
 
-function ProjectItem({ project, layoutClass, refCallback, imageErrors, onImageError, onProjectClick, onTagClick, index = 0, showOverlay = true }) {
-  const hasError = imageErrors[project.id];
+function WorkCard({ project, layoutClass, refCallback, hasError, onImageError, onProjectClick, onTagClick, showDetails }) {
+  const [name, year] = project.alt.split(/\s*\|\|\|\s*/);
+  const [title, description] = name.split(': ', 2);
+  const featured = project.id === GO_BANANA_PROJECT_ID;
 
   return (
-    <Link
-      to={`/case-study/${project.id}`}
-      id={`project-${project.id}`}
-      className={`project-link ${layoutClass}`}
-      aria-label={!showOverlay && project.type === 'video' ? project.alt : undefined}
-      state={{ fromPortfolio: true }}
-      onClick={() => onProjectClick(project, layoutClass)}
-    >
-      <div
-        className="project-item"
-        ref={refCallback}
-        data-project-id={project.id}
-        style={{ '--item-delay': `${Math.min(index, 5) * 0.05}s` }}
+    <article className={`work-card ${layoutClass}${featured ? ' work-card--featured' : ''}${showDetails ? ' work-card--details' : ''}`}>
+      <Link
+        to={`/case-study/${project.id}`}
+        id={`project-${project.id}`}
+        className="project-link work-card-link"
+        aria-label={[name, year].filter(Boolean).join(' · ')}
+        state={{ fromPortfolio: true }}
+        onClick={() => onProjectClick(project, layoutClass)}
       >
-        <div className="corner-bl" />
-        <div className="corner-br" />
-
-        {hasError ? (
-          <ProjectPlaceholder projectId={project.id} />
-        ) : project.type === 'image' ? (
-          <img
-            src={project.src}
-            alt={project.alt}
-            loading="lazy"
-            onError={() => onImageError(project.id)}
-            className="project-image"
-          />
-        ) : (
-          <video
-            src={project.src}
-            className={project.containVideo ? 'project-video-contain' : undefined}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            onError={() => onImageError(project.id)}
-          />
-        )}
-
-        {showOverlay && (
-          <div className="project-overlay">
-            <h3 className="project-alt-text">{project.alt}</h3>
-            <div className="project-tags">
-              {project.tags.map(tag => (
-                <button
-                  key={tag}
-                  className="project-tag-btn"
-                  onClick={(e) => { e.stopPropagation(); e.preventDefault(); onTagClick(tag); }}
-                >[{tag}]</button>
-              ))}
-            </div>
-          </div>
-        )}
+        <div className="work-card-media project-reveal" ref={refCallback} data-project-id={project.id}>
+          <ProjectMedia project={project} hasError={hasError} onImageError={onImageError} />
+        </div>
+        <div className="work-card-caption">
+          <h3 className="work-card-title">{title}</h3>
+          <p className="work-card-meta">{[description || project.tags[0], year].filter(Boolean).join(' · ')}</p>
+        </div>
+      </Link>
+      <div className="work-card-tags">
+        {project.tags.map(tag => (
+          <button key={tag} type="button" className="pli-tag-btn" onClick={() => onTagClick(tag)}>[{tag}]</button>
+        ))}
       </div>
-    </Link>
+    </article>
   );
 }
 
 function ProjectsContainer({ selectedTag }) {
   const [projects, setProjects] = useState([]);
-  const projectRefs = useRef([]);
+  const projectRefs = useRef(new Map());
   const indexItemRefs = useRef({});
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [imageErrors, setImageErrors] = useState({});
@@ -218,62 +149,72 @@ function ProjectsContainer({ selectedTag }) {
     restoreScroll(locationKey);
   }, [projects, locationKey]);
 
-  // Global index map: project.id → ref slot
-  const projectIndexMap = useMemo(() => {
-    const map = {};
-    let idx = 0;
-    CATEGORIES.forEach(cat => {
-      getCategoryProjects(projects, cat).forEach(p => {
-        map[p.id] = idx++;
+  // Drive the crop and playback for media near the viewport.
+  useEffect(() => {
+    let frameId = null;
+    const visibleFrames = new Set();
+
+    const updateCrops = () => {
+      frameId = null;
+      const viewportHeight = window.innerHeight;
+      const scrollOffset = window.scrollY + document.body.scrollTop;
+      const revealDistance = viewportHeight * (isMobile ? 0.32 : 0.52);
+
+      const crops = Array.from(visibleFrames, frame => {
+        const { top } = frame.getBoundingClientRect();
+        const distanceInView = Math.min(viewportHeight * 0.94 - top, scrollOffset);
+        const progress = Math.max(0, Math.min(1, distanceInView / revealDistance));
+        return [frame, (1 - progress).toFixed(3)];
       });
-    });
-    return map;
-  }, [projects]);
 
-  // Scroll-triggered reveal for category sections
-  useEffect(() => {
-    if (projects.length === 0) return;
-    const sections = document.querySelectorAll('.category-section');
-    const sectionObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            sectionObs.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -40px 0px' }
-    );
-    sections.forEach(s => sectionObs.observe(s));
-    return () => sectionObs.disconnect();
-  }, [projects, selectedTag]);
+      crops.forEach(([frame, crop]) => {
+        if (frame.style.getPropertyValue('--reveal-crop') !== crop) frame.style.setProperty('--reveal-crop', crop);
+      });
+    };
 
-  // Project item reveal + video play/pause
-  useEffect(() => {
+    const scheduleCrop = () => {
+      if (visibleFrames.size && frameId === null) frameId = requestAnimationFrame(updateCrops);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            const video = entry.target.querySelector('video');
+        entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
+          const video = target.querySelector('video');
+          if (isIntersecting) {
+            visibleFrames.add(target);
             if (video) video.play().catch(() => {});
           } else {
-            const video = entry.target.querySelector('video');
+            visibleFrames.delete(target);
+            if (boundingClientRect.top >= window.innerHeight) target.style.removeProperty('--reveal-crop');
             if (video) video.pause();
           }
         });
+        scheduleCrop();
       },
       { threshold: 0.08 }
     );
 
-    projectRefs.current.forEach(ref => { if (ref) observer.observe(ref); });
-    return () => observer.disconnect();
+    const resizeObserver = new ResizeObserver(scheduleCrop);
+    document.querySelectorAll(selectedTag ? '.work-grid' : '.category-section')
+      .forEach(section => resizeObserver.observe(section));
+    projectRefs.current.forEach(frame => observer.observe(frame));
+    document.body.addEventListener('scroll', scheduleCrop, { passive: true });
+    window.addEventListener('scroll', scheduleCrop, { passive: true });
+    window.addEventListener('resize', scheduleCrop);
+
+    return () => {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+      observer.disconnect();
+      resizeObserver.disconnect();
+      document.body.removeEventListener('scroll', scheduleCrop);
+      window.removeEventListener('scroll', scheduleCrop);
+      window.removeEventListener('resize', scheduleCrop);
+    };
   }, [projects, isMobile, selectedTag]);
 
   // Track the topmost visible project to drive the sidebar index highlight
   useEffect(() => {
-    if (isMobile || projects.length === 0) return;
+    if (isMobile || selectedTag || projects.length === 0) return;
 
     const visibleIds = new Set();
     const allProjectsOrdered = CATEGORIES.flatMap(cat => getCategoryProjects(projects, cat));
@@ -293,15 +234,19 @@ function ProjectsContainer({ selectedTag }) {
 
     document.querySelectorAll('[data-project-id]').forEach(el => observer.observe(el));
     return () => observer.disconnect();
-  }, [projects, isMobile]);
+  }, [projects, isMobile, selectedTag]);
 
   // Keep active index item in view within the sticky sidebar list
   useEffect(() => {
     if (!activeProjectId) return;
     const el = indexItemRefs.current[activeProjectId];
-    if (el?.closest('details')?.open) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    if (!el?.closest('details')?.open) return;
+
+    const list = el.parentElement;
+    const item = el.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    const offset = item.top < bounds.top ? item.top - bounds.top : Math.max(0, item.bottom - bounds.bottom);
+    if (offset) list.scrollBy({ top: offset });
   }, [activeProjectId]);
 
   const navigate = useNavigate();
@@ -336,52 +281,39 @@ function ProjectsContainer({ selectedTag }) {
     projectLink?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const renderProject = (project, showDetails = false, layoutClass = 'project-full') => (
+    <WorkCard
+      key={project.id}
+      project={project}
+      layoutClass={layoutClass}
+      refCallback={frame => {
+        if (frame) projectRefs.current.set(project.id, frame);
+        else projectRefs.current.delete(project.id);
+      }}
+      hasError={imageErrors[project.id]}
+      onImageError={handleImageError}
+      onProjectClick={handleProjectClick}
+      onTagClick={handleTagClick}
+      showDetails={showDetails}
+    />
+  );
+
   if (projects.length === 0) {
     return <div className="projects-loading">Loading_</div>;
   }
 
-  // ── Tag filter: flat grid across all categories ────────────────────────────
+  // ── Tag filter across all categories ──────────────────────────────────────
   if (selectedTag) {
     const filtered = projects.filter(p => p.tags.includes(selectedTag));
-    const layouts = generateLayout(filtered.length, true);
     return (
       <div className="projects-all-categories">
         <div className="category-filter-label">
           Filtered by <span className="filter-tag">[{selectedTag}]</span>
           <button className="filter-dismiss" onClick={handleClearFilter} aria-label="Clear filter">×</button>
         </div>
-        {isMobile ? (
-          <div className="projects-list">
-            {filtered.map((project, i) => (
-              <ProjectListItem
-                key={project.id}
-                project={project}
-                index={i}
-                imageErrors={imageErrors}
-                onImageError={handleImageError}
-                onProjectClick={handleProjectClick}
-                onTagClick={handleTagClick}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="projects-container">
-            {filtered.map((project, i) => (
-              <ProjectItem
-                key={project.id}
-                project={project}
-                layoutClass={layouts[i]?.class || 'project-full'}
-                refCallback={el => (projectRefs.current[i] = el)}
-                imageErrors={imageErrors}
-                onImageError={handleImageError}
-                onProjectClick={handleProjectClick}
-                onTagClick={handleTagClick}
-                index={i}
-                showOverlay={true}
-              />
-            ))}
-          </div>
-        )}
+        <div className="work-grid">
+          {filtered.map(project => renderProject(project, true))}
+        </div>
       </div>
     );
   }
@@ -392,12 +324,13 @@ function ProjectsContainer({ selectedTag }) {
       {CATEGORIES.map(cat => {
         const catProjects = getCategoryProjects(projects, cat);
         if (catProjects.length === 0) return null;
-        const layouts = cat.key === 'client'
-          ? catProjects.map(() => ({ class: 'project-full' }))
-          : generateLayout(catProjects.length, false);
 
         return (
-          <section key={cat.key} className="category-section">
+          <section
+            key={cat.key}
+            className={`category-section${cat.layout ? ' category-section--creative' : ''}`}
+            aria-label={cat.label}
+          >
             <details className="category-sidebar">
               <summary className="category-sidebar-header" aria-label={cat.indexLabel}>
                 <span className="category-index-square" aria-hidden="true" />
@@ -413,46 +346,18 @@ function ProjectsContainer({ selectedTag }) {
                   >
                     <button className="project-index-button" type="button" onClick={() => handleIndexClick(project.id)}>
                       <span className="pi-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="pi-name">{'//' + project.alt}</span>
+                      <span className="pi-name">{project.alt.split(/\s*(?:\|\|\||: )\s*/)[0]}</span>
                     </button>
                   </li>
                 ))}
               </ol>
             </details>
 
-            <div className="category-content">
-              {isMobile ? (
-                <div className="projects-list">
-                  {catProjects.map((project, i) => (
-                    <ProjectListItem
-                      key={project.id}
-                      project={project}
-                      index={i}
-                      refCallback={el => (projectRefs.current[projectIndexMap[project.id]] = el)}
-                      imageErrors={imageErrors}
-                      onImageError={handleImageError}
-                      onProjectClick={handleProjectClick}
-                      onTagClick={handleTagClick}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="projects-container">
-                  {catProjects.map((project, i) => (
-                    <ProjectItem
-                      key={project.id}
-                      project={project}
-                      layoutClass={layouts[i]?.class || 'project-regular'}
-                      refCallback={el => (projectRefs.current[projectIndexMap[project.id]] = el)}
-                      imageErrors={imageErrors}
-                      onImageError={handleImageError}
-                      onProjectClick={handleProjectClick}
-                      index={i}
-                      showOverlay={false}
-                    />
-                  ))}
-                </div>
-              )}
+            <div className="work-grid">
+              {catProjects.map((project, index) => {
+                const layoutClass = cat.layout?.[index % cat.layout.length];
+                return renderProject(project, false, layoutClass);
+              })}
             </div>
           </section>
         );

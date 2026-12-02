@@ -156,7 +156,6 @@ function About() {
         {/* ── Scrollable right — storytelling ───────────────────────────────── */}
         <div className="ab-scroll-right" ref={scrollRightRef}>
           <div className="ab-story">
-            <h1 className="ab-page-title">About</h1>
             {STORY_PARAS.map(({ id, jsx }, i) => (
               <p
                 key={id}
@@ -167,10 +166,6 @@ function About() {
               </p>
             ))}
 
-            <div className="ab-avail-row ab-story-para" style={{ '--delay': `${STORY_PARAS.length * 0.08}s` }}>
-              <span className="ab-avail-dot" />
-              <span className="ab-avail-text"> Always be happy to have coffee chats &amp; exchanging ideas!</span>
-            </div>
           </div>
         </div>
 

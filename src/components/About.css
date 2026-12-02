@@ -102,7 +102,6 @@
 /* ── Right column ─────────────────────────────────────────────────────────── */
 
 .ab-scroll-right {
-  border-left: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
 }
@@ -114,17 +113,6 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
-}
-
-.ab-page-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Each paragraph reveals individually on scroll */
@@ -178,39 +166,6 @@
   color: var(--fg);
 }
 
-/* ── Availability row ─────────────────────────────────────────────────────── */
-
-.ab-avail-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  /* explicit size resets the inherited large paragraph size */
-  font-size: 0;
-}
-
-.ab-avail-dot {
-  width: 5px;
-  height: 5px;
-  background: var(--fg);
-  flex-shrink: 0;
-  animation: availPulse 2.4s ease-in-out infinite;
-}
-
-@keyframes availPulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.12; }
-}
-
-.ab-avail-text {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
-}
-
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
 @media (max-width: 960px) {
@@ -221,6 +176,10 @@
 }
 
 @media (max-width: 768px) {
+  .App.App--about {
+    padding-top: 0;
+  }
+
   .ab-layout {
     grid-template-columns: 1fr;
   }
@@ -228,16 +187,19 @@
   .ab-sticky-left {
     position: relative;
     top: 0;
-    height: auto;
-    aspect-ratio: 3 / 4;
-    max-height: min(75svh, 36rem);
+    height: 100vh;
+    height: 100dvh;
   }
 
-  .ab-portrait-video { object-fit: contain; }
+  .ab-portrait-action {
+    top: auto;
+    bottom: calc(var(--mobile-tab-bar-height) + 1rem);
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+
   .ab-progress-track { display: none; }
 
   .ab-scroll-right {
-    border-left: none;
     border-top: 1px solid var(--border-strong);
   }
 
