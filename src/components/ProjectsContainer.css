@@ -144,11 +144,6 @@
   width: 100%;
 }
 
-.category-section--creative {
-  width: min(68rem, calc(100% - clamp(1.25rem, 5vw, 4rem)));
-  margin-inline: auto;
-}
-
 @media (min-width: 769px) {
   .category-section--creative .work-grid {
     --creative-columns: 2;
@@ -159,8 +154,6 @@
 
   .category-section--creative .project-full { grid-column: 1 / -1; }
   .category-section--creative .project-half { grid-column: span 2; }
-  .category-section--creative .project-half .work-card-media { aspect-ratio: 3 / 2; }
-  .category-section--creative .project-regular .work-card-media { aspect-ratio: 3 / 4; }
 }
 
 @media (min-width: 1025px) {
@@ -203,6 +196,9 @@
   overflow: hidden;
   border-radius: var(--work-frame-radius);
 }
+
+.category-section--creative .project-half .work-card-media { aspect-ratio: 3 / 2; }
+.category-section--creative .project-regular .work-card-media { aspect-ratio: 3 / 4; }
 
 .work-card-media > :is(img, video) {
   position: absolute;
