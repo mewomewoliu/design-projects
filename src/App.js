@@ -404,7 +404,7 @@ function AppContent() {
                   </div>
 
                   {/* Footer */}
-                  <div className="footer-section">
+                  <div className="footer-section footer-section--with-bottom-nav">
                     <Footer />
                   </div>
                 </>
