@@ -110,14 +110,14 @@ html, body {
   z-index: -1;
   border: 1px solid rgb(25 24 23 / 10%);
   border-radius: 999px;
-  background: linear-gradient(165deg, rgb(252 251 249 / 92%), rgb(247 244 240 / 90%));
+  background: linear-gradient(165deg, rgb(252 251 249 / 82%), rgb(247 244 240 / 78%));
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .top-nav--glass {
-  --nav-accent: #b52310;
+  --nav-accent: #961d10;
   --nav-bottom-clearance: calc(100% + 2 * var(--nav-inset) + env(safe-area-inset-bottom, 0px));
 
   transform: translate(-50%, calc(100vh - var(--nav-bottom-clearance)));
@@ -149,10 +149,9 @@ html, body {
   border-radius: 0;
   background: transparent;
   color: var(--nav-text);
-  font: 750 0.7rem var(--mono);
-  letter-spacing: 0.08em;
+  font: 500 0.7rem var(--mono);
+  letter-spacing: 0.04em;
   text-decoration: none;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -162,6 +161,7 @@ html, body {
 }
 
 .top-nav .nav-item.active {
+  font-weight: 750;
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
