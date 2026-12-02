@@ -29,6 +29,31 @@ const NAV_ITEMS = [
 ];
 
 function PortfolioNav() {
+  const { pathname } = useLocation();
+  const [hasReachedProjects, setHasReachedProjects] = useState(false);
+
+  useEffect(() => {
+    if (pathname !== '/') return;
+
+    const projectsSection = document.querySelector('.projects-section');
+    if (!projectsSection) return;
+
+    const updateBackground = () => {
+      const firstProject = projectsSection.querySelector('.project-link, .project-list-item');
+      setHasReachedProjects(Boolean(firstProject && firstProject.getBoundingClientRect().top <= window.innerHeight * 0.6));
+    };
+
+    updateBackground();
+    document.body.addEventListener('scroll', updateBackground, { passive: true });
+    window.addEventListener('scroll', updateBackground, { passive: true });
+    window.addEventListener('resize', updateBackground);
+    return () => {
+      document.body.removeEventListener('scroll', updateBackground);
+      window.removeEventListener('scroll', updateBackground);
+      window.removeEventListener('resize', updateBackground);
+    };
+  }, [pathname]);
+
   const scrollToTop = (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
@@ -39,7 +64,7 @@ function PortfolioNav() {
   };
 
   return (
-    <nav className="top-nav" aria-label="Main navigation">
+    <nav className={`top-nav${pathname === '/' && hasReachedProjects ? ' top-nav--glass' : ''}`} aria-label="Main navigation">
       {NAV_ITEMS.map(({ path, label, text, compactText }) => (
         <NavLink key={path} to={path} className="nav-item" end={path === '/'} aria-label={label} onClick={scrollToTop}>
           {compactText ? (
