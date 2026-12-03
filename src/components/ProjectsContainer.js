@@ -60,16 +60,17 @@ function ProjectPlaceholder({ projectId }) {
   );
 }
 
-function ProjectMedia({ project, hasError, onImageError }) {
-  if (hasError) return <ProjectPlaceholder projectId={project.id} />;
+function ProjectMedia({ project, src, poster, hasError, onMediaError }) {
+  if (hasError && !poster) return <ProjectPlaceholder projectId={project.id} />;
 
-  if (project.type === 'image') {
+  if (hasError || project.type === 'image') {
+    const imageSrc = hasError ? poster : src;
     return (
       <img
-        src={project.src}
+        src={imageSrc}
         alt=""
         loading="lazy"
-        onError={() => onImageError(project.id)}
+        onError={() => onMediaError(imageSrc)}
         className="project-image"
       />
     );
@@ -77,18 +78,20 @@ function ProjectMedia({ project, hasError, onImageError }) {
 
   return (
     <video
-      src={project.src}
+      key={src}
+      src={src}
       className={project.containVideo ? 'project-video-contain' : undefined}
+      poster={poster}
       muted
       loop
       playsInline
-      preload="metadata"
-      onError={() => onImageError(project.id)}
+      preload={src === project.mobileSrc ? 'auto' : 'metadata'}
+      onError={() => onMediaError(src)}
     />
   );
 }
 
-function WorkCard({ project, layoutClass, refCallback, hasError, onImageError, onProjectClick, onTagClick, showDetails }) {
+function WorkCard({ project, src, poster, layoutClass, refCallback, hasError, onMediaError, onProjectClick, onTagClick, showDetails }) {
   const [name, year] = project.alt.split(/\s*\|\|\|\s*/);
   const [title, description] = name.split(': ', 2);
   const featured = project.id === GO_BANANA_PROJECT_ID;
@@ -104,7 +107,13 @@ function WorkCard({ project, layoutClass, refCallback, hasError, onImageError, o
         onClick={() => onProjectClick(project, layoutClass)}
       >
         <div className="work-card-media project-reveal" ref={refCallback} data-project-id={project.id}>
-          <ProjectMedia project={project} hasError={hasError} onImageError={onImageError} />
+          <ProjectMedia
+            project={project}
+            src={src}
+            poster={poster}
+            hasError={hasError}
+            onMediaError={onMediaError}
+          />
         </div>
         <div className="work-card-caption">
           <h3 className="work-card-title">{title}</h3>
@@ -125,7 +134,7 @@ function ProjectsContainer({ selectedTag }) {
   const projectRefs = useRef(new Map());
   const indexItemRefs = useRef({});
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
-  const [imageErrors, setImageErrors] = useState({});
+  const [mediaErrors, setMediaErrors] = useState({});
   const [activeProjectId, setActiveProjectId] = useState(null);
   const { key: locationKey } = useLocation();
 
@@ -149,7 +158,7 @@ function ProjectsContainer({ selectedTag }) {
     restoreScroll(locationKey);
   }, [projects, locationKey]);
 
-  // Drive the crop and playback for media near the viewport.
+  // Drive crop and playback near the viewport, including after a source fails over.
   useEffect(() => {
     let frameId = null;
     const visibleFrames = new Set();
@@ -210,7 +219,7 @@ function ProjectsContainer({ selectedTag }) {
       window.removeEventListener('scroll', scheduleCrop);
       window.removeEventListener('resize', scheduleCrop);
     };
-  }, [projects, isMobile, selectedTag]);
+  }, [projects, isMobile, selectedTag, mediaErrors]);
 
   // Track the topmost visible project to drive the sidebar index highlight
   useEffect(() => {
@@ -257,8 +266,8 @@ function ProjectsContainer({ selectedTag }) {
 
   const handleClearFilter = () => navigate('/');
 
-  const handleImageError = (projectId) => {
-    setImageErrors(prev => ({ ...prev, [projectId]: true }));
+  const handleMediaError = (src) => {
+    setMediaErrors(prev => ({ ...prev, [src]: true }));
   };
 
   const handleProjectClick = (project, layoutClass) => {
@@ -281,22 +290,28 @@ function ProjectsContainer({ selectedTag }) {
     projectLink?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const renderProject = (project, showDetails = false, layoutClass = 'project-full') => (
-    <WorkCard
-      key={project.id}
-      project={project}
-      layoutClass={layoutClass}
-      refCallback={frame => {
-        if (frame) projectRefs.current.set(project.id, frame);
-        else projectRefs.current.delete(project.id);
-      }}
-      hasError={imageErrors[project.id]}
-      onImageError={handleImageError}
-      onProjectClick={handleProjectClick}
-      onTagClick={handleTagClick}
-      showDetails={showDetails}
-    />
-  );
+  const renderProject = (project, showDetails = false, layoutClass = 'project-full') => {
+    const { mobileSrc, poster } = project;
+    const src = isMobile && mobileSrc && !mediaErrors[mobileSrc] ? mobileSrc : project.src;
+    return (
+      <WorkCard
+        key={project.id}
+        project={project}
+        src={src}
+        poster={mediaErrors[poster] ? undefined : poster}
+        layoutClass={layoutClass}
+        refCallback={frame => {
+          if (frame) projectRefs.current.set(project.id, frame);
+          else projectRefs.current.delete(project.id);
+        }}
+        hasError={mediaErrors[src]}
+        onMediaError={handleMediaError}
+        onProjectClick={handleProjectClick}
+        onTagClick={handleTagClick}
+        showDetails={showDetails}
+      />
+    );
+  };
 
   if (projects.length === 0) {
     return <div className="projects-loading">Loading_</div>;
